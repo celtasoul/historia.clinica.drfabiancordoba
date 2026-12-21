@@ -337,14 +337,14 @@
   </div>
 
   <div class="field">
-    <label class="field-label">Teléfono de urgencia <span class="req">*</span></label>
-    <div class="row">
-      <div>
-        <input type="text" id="urgArea" placeholder="Cód. área" required>
-      </div>
-      <div>
-        <input type="text" id="urgNumero" placeholder="Número" required>
-      </div>
+    <label class="field-label">¿A través de qué medio conoció nuestra clínica?</label>
+    <div class="hint" style="margin:0 0 10px;">Opcional. Puede marcar más de una opción.</div>
+    <div class="checkbox-list">
+      <label><input type="checkbox" name="medio" value="Recomendación de un paciente, familiar o conocido"> Recomendación de un paciente, familiar o conocido</label>
+      <label><input type="checkbox" name="medio" value="Facebook"> Facebook</label>
+      <label><input type="checkbox" name="medio" value="Instagram"> Instagram</label>
+      <label><input type="checkbox" name="medio" value="Sitio web"> Sitio web</label>
+      <label><input type="checkbox" name="medio" value="Búsqueda en Google o Google Maps"> Búsqueda en Google o Google Maps</label>
     </div>
   </div>
 
@@ -557,7 +557,7 @@ function borrarFoto(){
 
 /* ---------- VALIDACION Y PDF --------- */
 function validar(){
-  const requeridos = ['nombre','dobDia','dobMes','dobAnio','domicilio','email','telArea','telNumero','urgArea','urgNumero','dni'];
+  const requeridos = ['nombre','dobDia','dobMes','dobAnio','domicilio','email','telArea','telNumero','dni'];
   for(const id of requeridos){
     const el = document.getElementById(id);
     if(!el.value || el.value.trim()===''){
@@ -580,6 +580,11 @@ function obtenerCondiciones(){
   const checks = document.querySelectorAll('input[name="condicion"]:checked');
   const valores = Array.from(checks).map(c => c.value);
   return valores.length ? valores.join(', ') : 'Ninguna';
+}
+
+function obtenerMedios(){
+  const checks = document.querySelectorAll('input[name="medio"]:checked');
+  return Array.from(checks).map(c => c.value).join(', ');
 }
 
 async function generarYDescargarPDF(){
@@ -606,7 +611,6 @@ async function generarYDescargarPDF(){
   const fechaNac = (dia && mes && anio) ? `${dia.padStart(2,'0')}/${mes.padStart(2,'0')}/${anio}` : '';
 
   const telefono = [obtenerValor('telArea'), obtenerValor('telNumero')].filter(Boolean).join(' ');
-  const telUrgencia = [obtenerValor('urgArea'), obtenerValor('urgNumero')].filter(Boolean).join(' ');
 
   const alergia = document.getElementById('alergiaSi').checked;
   const marcapasos = document.getElementById('marcapasosSi').checked;
@@ -619,7 +623,7 @@ async function generarYDescargarPDF(){
     ['E-mail', obtenerValor('email')],
     ['Obra Social', obtenerValor('obraSocial')],
     ['Teléfono', telefono],
-    ['Teléfono de urgencia', telUrgencia],
+    ['Cómo conoció la clínica', obtenerMedios()],
   ];
 
   const seccion2 = [
@@ -829,4 +833,3 @@ async function descargarPDF(){
 </script>
 </body>
 </html>
-
